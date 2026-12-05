@@ -45,3 +45,64 @@ document.querySelectorAll('[data-contar]').forEach(el => {
 });
 
 document.getElementById('anio').textContent = new Date().getFullYear();
+async function cargarNoticiasASIEGE() {
+  const contenedor = document.getElementById('contenedor-noticias');
+  if (!contenedor) return; // Si la página actual no tiene este contenedor, no hace nada
+
+  try {
+    // Petición a la API pública del WordPress de la asociación
+    const respuesta = await fetch('https://asiege.org/wp-json/wp/v2/posts?_embed&per_page=6');
+    
+    if (!respuesta.ok) {
+      throw new Error('Error en la respuesta del servidor');
+    }
+
+    const noticias = await respuesta.json();
+
+    // Si aún no hay noticias publicadas en WordPress
+    if (noticias.length === 0) {
+      contenedor.innerHTML = '<p>Aún no hay noticias publicadas.</p>';
+      return;
+    }
+
+    // Limpiamos el mensaje de carga
+    contenedor.innerHTML = '';
+
+    noticias.forEach(post => {
+      // Formateamos la fecha al español
+      const fecha = new Date(post.date).toLocaleDateString('es-ES', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      // Obtenemos la imagen destacada si la noticia tiene una en WordPress
+      let imagenHTML = '';
+      if (post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0]) {
+        const urlImagen = post._embedded['wp:featuredmedia'][0].source_url;
+        imagenHTML = `<img src="${urlImagen}" alt="${post.title.rendered}" class="noticia-tarjeta__img">`;
+      }
+
+      // Creamos la tarjeta de la noticia
+      const tarjeta = document.createElement('article');
+      tarjeta.className = 'noticia-tarjeta';
+      tarjeta.innerHTML = `
+        ${imagenHTML}
+        <div class="noticia-tarjeta__cuerpo">
+          <span class="noticia-tarjeta__fecha">${fecha}</span>
+          <h3 class="noticia-tarjeta__titulo">${post.title.rendered}</h3>
+          <div class="noticia-tarjeta__resumen">${post.excerpt.rendered}</div>
+          <a href="${post.link}" target="_blank" rel="noopener" class="noticia-tarjeta__boton">Leer nota completa</a>
+        </div>
+      `;
+      contenedor.appendChild(tarjeta);
+    });
+
+  } catch (error) {
+    console.error('Error cargando noticias desde WordPress:', error);
+    contenedor.innerHTML = '<p>No se pudieron cargar las noticias en este momento.</p>';
+  }
+}
+
+// Ejecutar automáticamente cuando termine de cargar el HTML
+document.addEventListener('DOMContentLoaded', cargarNoticiasASIEGE);
