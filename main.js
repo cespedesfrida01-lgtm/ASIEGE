@@ -159,7 +159,6 @@ function iniciarMapaASIEGE() {
   const contenedorMapa = document.getElementById('mapa-asiege');
   if (!contenedorMapa || typeof maplibregl === 'undefined') return;
 
-  // Nota: MapLibre usa el orden [Longitud, Latitud]
   const mapa = new maplibregl.Map({
     container: 'mapa-asiege',
     style: 'https://tiles.openfreemap.org/styles/positron',
@@ -167,12 +166,10 @@ function iniciarMapaASIEGE() {
     zoom: 2.2,
     minZoom: 1.5,
     maxZoom: 8
+    // El zoom con la rueda del mouse queda activo por defecto
   });
 
-  // Desactiva el zoom con la rueda del mouse para no atrapar el scroll de la página
-  mapa.scrollZoom.disable();
-
-  // Agrega los botones + / - en la esquina superior izquierda
+  // Botones + / - en la esquina superior izquierda
   mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
 
   // Los 11 países con presencia documentada en ASIEGE [Longitud, Latitud]
@@ -191,39 +188,22 @@ function iniciarMapaASIEGE() {
   ];
 
   paisesASIEGE.forEach(pais => {
-    const el = document.createElement('div');
-    el.className = 'marcador-asiege-wrap';
-    el.innerHTML = `
-      <span class="etiqueta-pais-mapa">${pais.nombre}</span>
-      <div class="pin-asiege"></div>
-    `;
+    const pin = document.createElement('div');
+    pin.className = 'pin-asiege';
+    pin.title = pais.nombre;
 
-    const popup = new maplibregl.Popup({ offset: 22 }).setHTML(`
+    const popup = new maplibregl.Popup({ offset: 14 }).setHTML(`
       <div style="font-family: inherit; min-width: 180px;">
         <strong style="color: #0f2747; font-size: 0.98rem;">${pais.nombre}</strong>
         <p style="margin: 4px 0 0 0; font-size: 0.84rem; color: #334155; line-height: 1.4;">${pais.hito}</p>
       </div>
     `);
 
-    new maplibregl.Marker({ element: el, anchor: 'bottom' })
+    new maplibregl.Marker({ element: pin, anchor: 'center' })
       .setLngLat(pais.coords)
       .setPopup(popup)
       .addTo(mapa);
   });
-
-  // Mostrar nombres de los países al hacer zoom
-  function actualizarEtiquetasPorZoom() {
-    if (mapa.getZoom() >= 3.0) {
-      contenedorMapa.classList.remove('mapa-alejado');
-      contenedorMapa.classList.add('mapa-acercado');
-    } else {
-      contenedorMapa.classList.remove('mapa-acercado');
-      contenedorMapa.classList.add('mapa-alejado');
-    }
-  }
-
-  actualizarEtiquetasPorZoom();
-  mapa.on('zoom', actualizarEtiquetasPorZoom);
 }
 
 document.addEventListener('DOMContentLoaded', iniciarMapaASIEGE);
