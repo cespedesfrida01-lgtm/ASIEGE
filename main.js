@@ -154,3 +154,82 @@ async function cargarNoticiasASIEGE() {
 }
 
 document.addEventListener('DOMContentLoaded', cargarNoticiasASIEGE);
+// ========== MAPA INTERACTIVO PRESENCIA IBEROAMERICANA ASIEGE ==========
+function iniciarMapaASIEGE() {
+  const contenedorMapa = document.getElementById('mapa-asiege');
+  if (!contenedorMapa || typeof L === 'undefined') return;
+
+  // Vista inicial centrada entre América Latina y España
+  const mapa = L.map('mapa-asiege', {
+    center: [-6.0, -48.0],
+    zoom: 3,
+    minZoom: 2,
+    maxZoom: 8,
+    scrollWheelZoom: false // Evita atrapar el scroll al bajar por la página; se hace zoom con botones + / -
+  });
+
+  // Capa visual limpia y moderna (CartoDB Positron sin saturación de etiquetas)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(mapa);
+
+  // Los 11 países con presencia documentada en ASIEGE
+  const paisesASIEGE = [
+    { nombre: 'Argentina', coords: [-34.6037, -58.3816], hito: 'Presidencia ASIEGE 2020 (XI Congreso Virtual)' },
+    { nombre: 'Brasil', coords: [-23.5505, -46.6333], hito: 'Reunión Junta Directiva SPED São Paulo (2018)' },
+    { nombre: 'Chile', coords: [-33.4489, -70.6693], hito: 'IV Congreso Panamericano (2008) y sede estatutaria' },
+    { nombre: 'Colombia', coords: [10.3910, -75.4794], hito: 'Reunión de Cartagena (2012) y VIII Congreso (2016)' },
+    { nombre: 'Costa Rica', coords: [9.9281, -84.0907], hito: 'Incorporación y participación regional activa' },
+    { nombre: 'Ecuador', coords: [-2.1894, -79.8891], hito: 'V Congreso Panamericano y primera Acta de Asamblea (2010)' },
+    { nombre: 'España', coords: [40.4168, -3.7038], hito: 'Integración iberoamericana y sede Congreso 2027' },
+    { nombre: 'México', coords: [19.4326, -99.1332], hito: 'Congresos 2006, 2019, 2023 y Presidencia 2026–2028' },
+    { nombre: 'Paraguay', coords: [-25.2637, -57.5759], hito: 'Representación nacional activa en Juntas Directivas' },
+    { nombre: 'Perú', coords: [-12.0464, -77.0428], hito: 'I Congreso Panamericano (2001) y Presidencia 2022' },
+    { nombre: 'Uruguay', coords: [-34.9011, -56.1645], hito: 'II Congreso Panamericano en Punta del Este (2003)' }
+  ];
+
+  const iconoPin = L.divIcon({
+    className: '',
+    html: '<div class="pin-asiege"></div>',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8]
+  });
+
+  paisesASIEGE.forEach(pais => {
+    const marcador = L.marker(pais.coords, { icon: iconoPin }).addTo(mapa);
+
+    // Etiqueta con el nombre del país
+    marcador.bindTooltip(pais.nombre, {
+      permanent: true,
+      direction: 'top',
+      offset: [0, -10],
+      className: 'etiqueta-pais-mapa'
+    });
+
+    // Tarjeta emergente al hacer clic sobre el punto
+    marcador.bindPopup(`
+      <div style="font-family: inherit; min-width: 180px;">
+        <strong style="color: #0f2747; font-size: 1rem;">${pais.nombre}</strong>
+        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #334155;">${pais.hito}</p>
+      </div>
+    `);
+  });
+
+  // Controla la visibilidad de los nombres según el nivel de zoom
+  function actualizarEtiquetasPorZoom() {
+    if (mapa.getZoom() >= 4) {
+      contenedorMapa.classList.remove('mapa-alejado');
+      contenedorMapa.classList.add('mapa-acercado');
+    } else {
+      contenedorMapa.classList.remove('mapa-acercado');
+      contenedorMapa.classList.add('mapa-alejado');
+    }
+  }
+
+  actualizarEtiquetasPorZoom();
+  mapa.on('zoomend', actualizarEtiquetasPorZoom);
+}
+
+document.addEventListener('DOMContentLoaded', iniciarMapaASIEGE);
