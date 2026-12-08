@@ -520,7 +520,7 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
     left: -1.9rem;
   }
 }
-/* ========== FRANJA DE MAPA INTERACTIVO ASIEGE ========== */
+/* ========== FRANJA DE MAPA INTERACTIVO ASIEGE (OPENFREEMAP POSITRON) ========== */
 .mapa-franja-wrapper {
   position: relative;
   width: 100vw;
@@ -528,13 +528,12 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
   margin-top: 2.5rem;
   border-top: 1px solid #cbd5e1;
   border-bottom: 1px solid #cbd5e1;
-  background: #e2e8f0;
+  background: #f1f5f9;
 }
 
 #mapa-asiege {
   width: 100%;
-  height: 440px;
-  z-index: 1;
+  height: 450px;
 }
 
 .mapa-instruccion {
@@ -542,7 +541,7 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 500;
+  z-index: 10;
   background: rgba(15, 39, 71, 0.9);
   color: #ffffff;
   font-size: 0.85rem;
@@ -553,7 +552,27 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
   white-space: nowrap;
 }
 
-/* Marcador circular institucional */
+/* Contenedor de cada marcador + etiqueta de país */
+.marcador-asiege-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.etiqueta-pais-mapa {
+  background: #0f2747;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
 .pin-asiege {
   width: 16px;
   height: 16px;
@@ -561,40 +580,31 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
   border: 3px solid #ffffff;
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(15, 39, 71, 0.45);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.pin-asiege:hover {
-  transform: scale(1.35);
+.marcador-asiege-wrap:hover .pin-asiege {
+  transform: scale(1.3);
   background: #0f2747;
 }
 
-/* Etiqueta con el nombre del país (aparece al acercar el zoom) */
-.etiqueta-pais-mapa {
-  background: #0f2747;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-}
-
-.etiqueta-pais-mapa::before {
-  border-top-color: #0f2747;
-}
-
-/* Ocultar etiquetas permanentes cuando el mapa está muy alejado y mostrarlas al hacer zoom */
+/* Ocultar nombres cuando el zoom está alejado y mostrarlos al acercarse */
 .mapa-alejado .etiqueta-pais-mapa {
   opacity: 0;
+  transform: translateY(4px);
   pointer-events: none;
-  transition: opacity 0.25s ease;
 }
 
 .mapa-acercado .etiqueta-pais-mapa {
   opacity: 1;
-  transition: opacity 0.25s ease;
+  transform: translateY(0);
+}
+
+/* Ajuste estético del popup de MapLibre */
+.maplibregl-popup-content {
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 10px 25px rgba(15, 39, 71, 0.18) !important;
 }
 
 @media (max-width: 768px) {

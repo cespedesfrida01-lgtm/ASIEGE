@@ -154,72 +154,66 @@ async function cargarNoticiasASIEGE() {
 }
 
 document.addEventListener('DOMContentLoaded', cargarNoticiasASIEGE);
-// ========== MAPA INTERACTIVO PRESENCIA IBEROAMERICANA ASIEGE ==========
+// ========== MAPA INTERACTIVO OPENFREEMAP POSITRON ==========
 function iniciarMapaASIEGE() {
   const contenedorMapa = document.getElementById('mapa-asiege');
-  if (!contenedorMapa || typeof L === 'undefined') return;
+  if (!contenedorMapa || typeof maplibregl === 'undefined') return;
 
-  // Vista inicial centrada entre América Latina y España
-  const mapa = L.map('mapa-asiege', {
-    center: [-6.0, -48.0],
-    zoom: 3,
-    minZoom: 2,
-    maxZoom: 8,
-    scrollWheelZoom: false // Evita atrapar el scroll al bajar por la página; se hace zoom con botones + / -
+  // Nota: MapLibre usa el orden [Longitud, Latitud]
+  const mapa = new maplibregl.Map({
+    container: 'mapa-asiege',
+    style: 'https://tiles.openfreemap.org/styles/positron',
+    center: [-48.0, -5.0],
+    zoom: 2.2,
+    minZoom: 1.5,
+    maxZoom: 8
   });
 
-  // Capa visual limpia y moderna (CartoDB Positron sin saturación de etiquetas)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 19
-  }).addTo(mapa);
+  // Desactiva el zoom con la rueda del mouse para no atrapar el scroll de la página
+  mapa.scrollZoom.disable();
 
-  // Los 11 países con presencia documentada en ASIEGE
+  // Agrega los botones + / - en la esquina superior izquierda
+  mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+
+  // Los 11 países con presencia documentada en ASIEGE [Longitud, Latitud]
   const paisesASIEGE = [
-    { nombre: 'Argentina', coords: [-34.6037, -58.3816], hito: 'Presidencia ASIEGE 2020 (XI Congreso Virtual)' },
-    { nombre: 'Brasil', coords: [-23.5505, -46.6333], hito: 'Reunión Junta Directiva SPED São Paulo (2018)' },
-    { nombre: 'Chile', coords: [-33.4489, -70.6693], hito: 'IV Congreso Panamericano (2008) y sede estatutaria' },
-    { nombre: 'Colombia', coords: [10.3910, -75.4794], hito: 'Reunión de Cartagena (2012) y VIII Congreso (2016)' },
-    { nombre: 'Costa Rica', coords: [9.9281, -84.0907], hito: 'Incorporación y participación regional activa' },
-    { nombre: 'Ecuador', coords: [-2.1894, -79.8891], hito: 'V Congreso Panamericano y primera Acta de Asamblea (2010)' },
-    { nombre: 'España', coords: [40.4168, -3.7038], hito: 'Integración iberoamericana y sede Congreso 2027' },
-    { nombre: 'México', coords: [19.4326, -99.1332], hito: 'Congresos 2006, 2019, 2023 y Presidencia 2026–2028' },
-    { nombre: 'Paraguay', coords: [-25.2637, -57.5759], hito: 'Representación nacional activa en Juntas Directivas' },
-    { nombre: 'Perú', coords: [-12.0464, -77.0428], hito: 'I Congreso Panamericano (2001) y Presidencia 2022' },
-    { nombre: 'Uruguay', coords: [-34.9011, -56.1645], hito: 'II Congreso Panamericano en Punta del Este (2003)' }
+    { nombre: 'Argentina', coords: [-58.3816, -34.6037], hito: 'Presidencia ASIEGE 2020 (XI Congreso Virtual)' },
+    { nombre: 'Brasil', coords: [-46.6333, -23.5505], hito: 'Reunión Junta Directiva SPED São Paulo (2018)' },
+    { nombre: 'Chile', coords: [-70.6693, -33.4489], hito: 'IV Congreso Panamericano (2008) y sede estatutaria' },
+    { nombre: 'Colombia', coords: [-75.4794, 10.3910], hito: 'Reunión de Cartagena (2012) y VIII Congreso (2016)' },
+    { nombre: 'Costa Rica', coords: [-84.0907, 9.9281], hito: 'Incorporación y participación regional activa' },
+    { nombre: 'Ecuador', coords: [-79.8891, -2.1894], hito: 'V Congreso Panamericano y primera Acta de Asamblea (2010)' },
+    { nombre: 'España', coords: [-3.7038, 40.4168], hito: 'Integración iberoamericana y sede Congreso 2027' },
+    { nombre: 'México', coords: [-99.1332, 19.4326], hito: 'Congresos 2006, 2019, 2023 y Presidencia 2026–2028' },
+    { nombre: 'Paraguay', coords: [-57.5759, -25.2637], hito: 'Representación nacional activa en Juntas Directivas' },
+    { nombre: 'Perú', coords: [-77.0428, -12.0464], hito: 'I Congreso Panamericano (2001) y Presidencia 2022' },
+    { nombre: 'Uruguay', coords: [-56.1645, -34.9011], hito: 'II Congreso Panamericano en Punta del Este (2003)' }
   ];
 
-  const iconoPin = L.divIcon({
-    className: '',
-    html: '<div class="pin-asiege"></div>',
-    iconSize: [16, 16],
-    iconAnchor: [8, 8]
-  });
-
   paisesASIEGE.forEach(pais => {
-    const marcador = L.marker(pais.coords, { icon: iconoPin }).addTo(mapa);
+    const el = document.createElement('div');
+    el.className = 'marcador-asiege-wrap';
+    el.innerHTML = `
+      <span class="etiqueta-pais-mapa">${pais.nombre}</span>
+      <div class="pin-asiege"></div>
+    `;
 
-    // Etiqueta con el nombre del país
-    marcador.bindTooltip(pais.nombre, {
-      permanent: true,
-      direction: 'top',
-      offset: [0, -10],
-      className: 'etiqueta-pais-mapa'
-    });
-
-    // Tarjeta emergente al hacer clic sobre el punto
-    marcador.bindPopup(`
+    const popup = new maplibregl.Popup({ offset: 22 }).setHTML(`
       <div style="font-family: inherit; min-width: 180px;">
-        <strong style="color: #0f2747; font-size: 1rem;">${pais.nombre}</strong>
-        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #334155;">${pais.hito}</p>
+        <strong style="color: #0f2747; font-size: 0.98rem;">${pais.nombre}</strong>
+        <p style="margin: 4px 0 0 0; font-size: 0.84rem; color: #334155; line-height: 1.4;">${pais.hito}</p>
       </div>
     `);
+
+    new maplibregl.Marker({ element: el, anchor: 'bottom' })
+      .setLngLat(pais.coords)
+      .setPopup(popup)
+      .addTo(mapa);
   });
 
-  // Controla la visibilidad de los nombres según el nivel de zoom
+  // Mostrar nombres de los países al hacer zoom
   function actualizarEtiquetasPorZoom() {
-    if (mapa.getZoom() >= 4) {
+    if (mapa.getZoom() >= 3.0) {
       contenedorMapa.classList.remove('mapa-alejado');
       contenedorMapa.classList.add('mapa-acercado');
     } else {
@@ -229,7 +223,7 @@ function iniciarMapaASIEGE() {
   }
 
   actualizarEtiquetasPorZoom();
-  mapa.on('zoomend', actualizarEtiquetasPorZoom);
+  mapa.on('zoom', actualizarEtiquetasPorZoom);
 }
 
 document.addEventListener('DOMContentLoaded', iniciarMapaASIEGE);
