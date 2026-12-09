@@ -281,3 +281,22 @@ function protegerSiglasASIEGE() {
 
 // Ejecutar la protección antes de que cargue el traductor
 protegerSiglasASIEGE();
+// ========== MENÚ RESPONSIVO PARA CELULAR ==========
+document.addEventListener('DOMContentLoaded', () => {
+  const btnMenu = document.getElementById('menu-toggle');
+  const nav = document.getElementById('nav');
+
+  if (btnMenu && nav && !btnMenu.dataset.listo) {
+    btnMenu.dataset.listo = 'true';
+    btnMenu.addEventListener('click', () => {
+      nav.classList.toggle('abierto');
+    });
+
+    // Cerrar el menú automáticamente al tocar cualquier enlace en celular
+    nav.querySelectorAll('a').forEach(enlace => {
+      enlace.addEventListener('click', () => {
+        nav.classList.remove('abierto');
+      });
+    });
+  }
+});
