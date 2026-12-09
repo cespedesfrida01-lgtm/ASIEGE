@@ -251,3 +251,33 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.classList.toggle('activo', btn.dataset.lang === guardado);
   });
 });
+// ========== PROTEGER SIGLAS "ASIEGE" CONTRA TRADUCCIÓN AUTOMÁTICA ==========
+function protegerSiglasASIEGE() {
+  // 1. Proteger el logo, el menú y el selector de idiomas
+  document.querySelectorAll('.marca, .selector-idioma').forEach(el => {
+    el.classList.add('notranslate');
+    el.setAttribute('translate', 'no');
+  });
+
+  // 2. Recorrer todos los textos de la página y envolver "ASIEGE" en <span class="notranslate">
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  const nodos = [];
+  let nodo;
+  while ((nodo = walker.nextNode())) {
+    if (nodo.nodeValue && nodo.nodeValue.includes('ASIEGE')) {
+      const padre = nodo.parentElement;
+      if (padre && !padre.closest('.notranslate') && padre.tagName !== 'SCRIPT' && padre.tagName !== 'STYLE') {
+        nodos.push(nodo);
+      }
+    }
+  }
+
+  nodos.forEach(textoNodo => {
+    const span = document.createElement('span');
+    span.innerHTML = textoNodo.nodeValue.replace(/ASIEGE/g, '<span class="notranslate" translate="no">ASIEGE</span>');
+    textoNodo.parentNode.replaceChild(span, textoNodo);
+  });
+}
+
+// Ejecutar la protección antes de que cargue el traductor
+protegerSiglasASIEGE();
