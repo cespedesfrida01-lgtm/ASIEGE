@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -80,7 +80,7 @@
           <a href="#membresia" class="btn" id="btn-registro-header">Únete</a>
         </div>
       </nav>
-      <div class="selector-idioma" notranslate" translate="no" aria-label="Seleccionar idioma">
+  <div class="selector-idioma notranslate" translate="no" aria-label="Seleccionar idioma"></div>
   <button type="button" class="btn-idioma activo" data-lang="es" onclick="cambiarIdioma('es')">ES</button>
   <span>|</span>
   <button type="button" class="btn-idioma" data-lang="en" onclick="cambiarIdioma('en')">EN</button>
@@ -248,8 +248,6 @@
       </div>
     </div>
   </div>
-  </div> <!-- Cierre de .contenedor de #nosotros -->
-
 <!-- Franja de mapa interactivo a todo lo ancho de la pantalla -->
 <div class="mapa-franja-wrapper">
   <div id="mapa-asiege" aria-label="Mapa interactivo de presencia iberoamericana ASIEGE"></div>
