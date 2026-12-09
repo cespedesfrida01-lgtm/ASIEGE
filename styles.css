@@ -614,3 +614,59 @@ button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px 
   white-space: nowrap; /* Evita que "Para profesionales", "Mi perfil" o la flecha bajen de línea */
   font-size: 0.92rem;
 }
+/* ========== SELECTOR DE IDIOMAS (ES / EN / PT) ========== */
+.selector-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #f1f5f9;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.82rem;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.btn-idioma {
+  background: none;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.btn-idioma:hover {
+  color: #0f2747;
+}
+
+.btn-idioma.activo {
+  color: #0d6e6e;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Ocultar el banner gris superior que Google Translate intenta mostrar */
+.goog-te-banner-frame.skiptranslate,
+iframe.skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0px !important;
+}
+
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}

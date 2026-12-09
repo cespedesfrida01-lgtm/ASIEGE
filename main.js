@@ -207,3 +207,47 @@ function iniciarMapaASIEGE() {
 }
 
 document.addEventListener('DOMContentLoaded', iniciarMapaASIEGE);
+// ========== CAMBIO DE IDIOMA (ESPAÑOL / INGLÉS / PORTUGUÉS) ==========
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'es',
+    includedLanguages: 'es,en,pt',
+    autoDisplay: false
+  }, 'google_translate_element');
+}
+
+function cambiarIdioma(idioma) {
+  // Actualizar estado visual de los botones ES | EN | PT
+  document.querySelectorAll('.btn-idioma').forEach(btn => {
+    btn.classList.toggle('activo', btn.dataset.lang === idioma);
+  });
+
+  // Guardar preferencia del visitante
+  localStorage.setItem('asiege_idioma', idioma);
+
+  if (idioma === 'es') {
+    // Restaurar idioma original eliminando la cookie de traducción
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + window.location.hostname;
+    window.location.reload();
+    return;
+  }
+
+  // Activar traducción a inglés ('en') o portugués ('pt')
+  const selectGoogle = document.querySelector('.goog-te-combo');
+  if (selectGoogle) {
+    selectGoogle.value = idioma;
+    selectGoogle.dispatchEvent(new Event('change'));
+  } else {
+    document.cookie = `googtrans=/es/${idioma}; path=/`;
+    window.location.reload();
+  }
+}
+
+// Mantener resaltado el idioma activo si el usuario recarga la página
+document.addEventListener('DOMContentLoaded', () => {
+  const guardado = localStorage.getItem('asiege_idioma') || 'es';
+  document.querySelectorAll('.btn-idioma').forEach(btn => {
+    btn.classList.toggle('activo', btn.dataset.lang === guardado);
+  });
+});
